@@ -15,43 +15,23 @@ const elements = {
 	bulletList: document.getElementById("bulletList"),
 	copyButton: document.getElementById("copyButton"),
 	conciseButton: document.getElementById("conciseButton"),
-	technicalButton: document.getElementById("technicalButton")
+	technicalButton: document.getElementById("technicalButton"),
+	generateInterviewButton: document.getElementById("generateInterviewButton"),
+	interviewPanel: document.getElementById("interview-panel"),
+	interviewStatusText: document.getElementById("interviewStatusText"),
+	interviewErrorBanner: document.getElementById("interviewErrorBanner"),
+	interviewQuestionEmpty: document.getElementById("interviewQuestionEmpty"),
+	interviewQuestionList: document.getElementById("interviewQuestionList"),
+	interviewFollowUpPanel: document.getElementById("interviewFollowUpPanel"),
+	interviewFollowUpTitle: document.getElementById("interviewFollowUpTitle"),
+	interviewFollowUpList: document.getElementById("interviewFollowUpList")
 };
+
+let interviewQuestionState = [];
+let activeFollowUpQuestion = "";
 
 function selectedRole() {
 	return document.querySelector('input[name="targetRole"]:checked')?.value ?? "FRONTEND";
-}
-
-function setLoading(loading, message = "\u51c6\u5907\u5c31\u7eea\uff0c\u586b\u5199\u5b8c\u6210\u540e\u5373\u53ef\u5f00\u59cb\u751f\u6210\u3002") {
-	elements.generateButton.disabled = loading;
-	elements.copyButton.disabled = loading;
-	elements.conciseButton.disabled = loading;
-	elements.technicalButton.disabled = loading;
-	elements.generateButton.textContent = loading
-		? "\u751f\u6210\u4e2d..."
-		: "\u751f\u6210\u9879\u76ee\u63cf\u8ff0";
-	elements.statusText.textContent = message;
-}
-
-function showError(message) {
-	elements.errorBanner.hidden = false;
-	elements.errorBanner.textContent = message;
-}
-
-function clearError() {
-	elements.errorBanner.hidden = true;
-	elements.errorBanner.textContent = "";
-}
-
-function renderBullets(bullets) {
-	elements.bulletList.innerHTML = "";
-	bullets.forEach((bullet) => {
-		const item = document.createElement("li");
-		item.textContent = bullet;
-		elements.bulletList.appendChild(item);
-	});
-	elements.resultEmpty.hidden = true;
-	elements.resultContent.hidden = false;
 }
 
 function buildPayload() {
@@ -70,7 +50,7 @@ function buildPayload() {
 
 function validatePayload(payload) {
 	if (payload.readmeText.length < 30) {
-		return "\u8bf7\u5148\u4e0a\u4f20 README\uff0c\u6216\u7c98\u8d34\u4e0d\u5c11\u4e8e 30 \u4e2a\u5b57\u7b26\u7684\u9879\u76ee\u6587\u6863\u3002";
+		return "请先上传 README，或粘贴不少于 30 个字符的项目文档。";
 	}
 
 	const optionalFields = [
@@ -82,9 +62,109 @@ function validatePayload(payload) {
 	];
 
 	if (optionalFields.some((value) => value.length > 1000)) {
-		return "\u8865\u5145\u4fe1\u606f\u5355\u9879\u6700\u591a\u4e0d\u80fd\u8d85\u8fc7 1000 \u4e2a\u5b57\u7b26\u3002";
+		return "补充信息单项最多不能超过 1000 个字符。";
 	}
+
 	return "";
+}
+
+function setGenerateLoading(loading, message = "准备就绪，填写完成后即可开始生成。") {
+	elements.generateButton.disabled = loading;
+	elements.copyButton.disabled = loading;
+	elements.conciseButton.disabled = loading;
+	elements.technicalButton.disabled = loading;
+	elements.generateButton.textContent = loading ? "生成中..." : "生成项目描述";
+	elements.statusText.textContent = message;
+}
+
+function setInterviewLoading(loading, message = "先生成项目描述后，再继续生成技术面试题会更顺手。") {
+	elements.generateInterviewButton.disabled = loading;
+	elements.generateInterviewButton.textContent = loading ? "生成中..." : "生成技术面试题";
+	elements.interviewStatusText.textContent = message;
+}
+
+function showError(message) {
+	elements.errorBanner.hidden = false;
+	elements.errorBanner.textContent = message;
+}
+
+function clearError() {
+	elements.errorBanner.hidden = true;
+	elements.errorBanner.textContent = "";
+}
+
+function showInterviewError(message) {
+	elements.interviewErrorBanner.hidden = false;
+	elements.interviewErrorBanner.textContent = message;
+}
+
+function clearInterviewError() {
+	elements.interviewErrorBanner.hidden = true;
+	elements.interviewErrorBanner.textContent = "";
+}
+
+function renderBullets(bullets) {
+	elements.bulletList.innerHTML = "";
+	bullets.forEach((bullet) => {
+		const item = document.createElement("li");
+		item.textContent = bullet;
+		elements.bulletList.appendChild(item);
+	});
+	elements.resultEmpty.hidden = true;
+	elements.resultContent.hidden = false;
+}
+
+function resetInterviewState() {
+	interviewQuestionState = [];
+	activeFollowUpQuestion = "";
+	clearInterviewError();
+	elements.interviewQuestionList.hidden = true;
+	elements.interviewQuestionList.innerHTML = "";
+	elements.interviewQuestionEmpty.hidden = false;
+	elements.interviewFollowUpPanel.hidden = true;
+	elements.interviewFollowUpTitle.textContent = "继续深挖当前题目";
+	elements.interviewFollowUpList.innerHTML = "";
+	setInterviewLoading(false);
+}
+
+function renderInterviewQuestions(questions) {
+	elements.interviewQuestionList.innerHTML = "";
+	questions.forEach((item) => {
+		const card = document.createElement("article");
+		card.className = "interview-question-card";
+		card.innerHTML = `
+			<div class="question-card-head">
+				<span class="question-tag">${item.id || "题"}</span>
+				<h4>${item.question || ""}</h4>
+			</div>
+			<p class="question-meta"><strong>考察点：</strong>${item.intent || "围绕项目实现展开"}</p>
+			<p class="question-meta"><strong>回答思路：</strong>${item.answerGuide || "结合项目实际方案、权衡和结果展开说明。"}</p>
+			<button class="secondary-button follow-up-button" type="button" data-question="${encodeURIComponent(item.question || "")}">继续深挖</button>
+		`;
+		elements.interviewQuestionList.appendChild(card);
+	});
+
+	elements.interviewQuestionEmpty.hidden = true;
+	elements.interviewQuestionList.hidden = false;
+}
+
+function renderInterviewFollowUps(question, followUps) {
+	activeFollowUpQuestion = question;
+	elements.interviewFollowUpTitle.textContent = `围绕“${question}”继续深挖`;
+	elements.interviewFollowUpList.innerHTML = "";
+
+	followUps.forEach((item) => {
+		const listItem = document.createElement("li");
+		listItem.className = "follow-up-item";
+		listItem.innerHTML = `
+			<h4>${item.question || ""}</h4>
+			<p><strong>考察点：</strong>${item.intent || "继续追问你的技术判断与权衡。"}</p>
+			<p><strong>回答思路：</strong>${item.answerGuide || "结合你的项目方案、问题边界和取舍来回答。"}</p>
+		`;
+		elements.interviewFollowUpList.appendChild(listItem);
+	});
+
+	elements.interviewFollowUpPanel.hidden = false;
 }
 
 async function requestBullets() {
@@ -96,7 +176,7 @@ async function requestBullets() {
 		return;
 	}
 
-	setLoading(true, "\u6b63\u5728\u5206\u6790\u9879\u76ee\u5185\u5bb9\u5e76\u751f\u6210\u7b80\u5386\u63cf\u8ff0...");
+	setGenerateLoading(true, "正在分析项目内容并生成简历描述...");
 
 	try {
 		const response = await fetch("/api/resume/project-bullets", {
@@ -109,29 +189,117 @@ async function requestBullets() {
 
 		const data = await response.json().catch(() => ({}));
 		if (!response.ok) {
-			throw new Error(data.error || "\u751f\u6210\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002");
+			throw new Error(data.error || "生成失败，请稍后重试。");
 		}
 
 		const bullets = Array.isArray(data.bullets) ? data.bullets : [];
 		if (bullets.length === 0) {
-			throw new Error("\u63a5\u53e3\u5df2\u8fd4\u56de\u7ed3\u679c\uff0c\u4f46\u6ca1\u6709\u89e3\u6790\u51fa\u6709\u6548\u7684\u9879\u76ee\u63cf\u8ff0\u3002");
+			throw new Error("接口已返回结果，但没有解析出有效的项目描述。");
 		}
 
 		renderBullets(bullets);
-		setLoading(false, `\u5df2\u751f\u6210 ${bullets.length} \u6761\u9879\u76ee\u63cf\u8ff0\uff0c\u53ef\u76f4\u63a5\u590d\u5236\u4f7f\u7528\u3002`);
+		resetInterviewState();
+		setGenerateLoading(false, `已生成 ${bullets.length} 条项目描述，可直接复制使用。`);
 		document.getElementById("result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
 	}
 	catch (error) {
 		console.error("resume-bullets request failed", error);
-		setLoading(false, "\u751f\u6210\u5931\u8d25\uff0c\u8bf7\u68c0\u67e5\u8f93\u5165\u540e\u91cd\u8bd5\u3002");
-		showError(error.message || "\u751f\u6210\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002");
+		setGenerateLoading(false, "生成失败，请检查输入后重试。");
+		showError(error.message || "生成失败，请稍后重试。");
+	}
+}
+
+async function requestInterviewQuestions() {
+	clearInterviewError();
+	const payload = buildPayload();
+	const validationMessage = validatePayload(payload);
+	if (validationMessage) {
+		showInterviewError(validationMessage);
+		return;
+	}
+
+	setInterviewLoading(true, "正在生成与你项目相关的技术面试题...");
+	elements.interviewFollowUpPanel.hidden = true;
+
+	try {
+		const response = await fetch("/api/interview/project-questions", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify(payload)
+		});
+
+		const data = await response.json().catch(() => ({}));
+		if (!response.ok) {
+			throw new Error(data.error || "生成技术面试题失败，请稍后重试。");
+		}
+
+		const questions = Array.isArray(data.questions) ? data.questions : [];
+		if (questions.length === 0) {
+			throw new Error("接口已返回结果，但没有解析出有效的面试题。");
+		}
+
+		interviewQuestionState = questions;
+		renderInterviewQuestions(questions);
+		setInterviewLoading(false, `已生成 ${questions.length} 道技术面试题，点击任意题目可继续深挖。`);
+		elements.interviewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+	}
+	catch (error) {
+		console.error("project-interview questions request failed", error);
+		setInterviewLoading(false, "技术面试题生成失败，请稍后再试。");
+		showInterviewError(error.message || "技术面试题生成失败，请稍后再试。");
+	}
+}
+
+async function requestInterviewFollowUps(question) {
+	clearInterviewError();
+	const payload = {
+		...buildPayload(),
+		selectedQuestion: question
+	};
+	const validationMessage = validatePayload(payload);
+	if (validationMessage) {
+		showInterviewError(validationMessage);
+		return;
+	}
+
+	setInterviewLoading(true, `正在围绕“${question}”生成追问...`);
+
+	try {
+		const response = await fetch("/api/interview/project-questions/follow-up", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify(payload)
+		});
+
+		const data = await response.json().catch(() => ({}));
+		if (!response.ok) {
+			throw new Error(data.error || "生成追问失败，请稍后重试。");
+		}
+
+		const followUps = Array.isArray(data.followUps) ? data.followUps : [];
+		if (followUps.length === 0) {
+			throw new Error("接口已返回结果，但没有解析出有效的追问内容。");
+		}
+
+		renderInterviewFollowUps(data.question || question, followUps);
+		setInterviewLoading(false, "已生成当前题目的深挖追问，可继续按回答思路练习。");
+		elements.interviewFollowUpPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+	}
+	catch (error) {
+		console.error("project-interview follow-up request failed", error);
+		setInterviewLoading(false, "追问生成失败，请稍后再试。");
+		showInterviewError(error.message || "追问生成失败，请稍后再试。");
 	}
 }
 
 async function readUploadedFile(file) {
 	const text = await file.text();
 	elements.readmeText.value = text;
-	elements.fileMeta.textContent = `\u5df2\u52a0\u8f7d\u6587\u4ef6\uff1a${file.name}`;
+	elements.fileMeta.textContent = `已加载文件：${file.name}`;
 }
 
 elements.fileInput.addEventListener("change", async (event) => {
@@ -141,15 +309,32 @@ elements.fileInput.addEventListener("change", async (event) => {
 	}
 
 	clearError();
+	clearInterviewError();
 	try {
 		await readUploadedFile(file);
 	}
 	catch (_error) {
-		showError("\u6587\u4ef6\u8bfb\u53d6\u5931\u8d25\uff0c\u8bf7\u6539\u4e3a\u7c98\u8d34\u9879\u76ee\u6587\u6863\u5185\u5bb9\u3002");
+		showError("文件读取失败，请改为粘贴项目文档内容。");
 	}
 });
 
 elements.generateButton.addEventListener("click", requestBullets);
+elements.generateInterviewButton.addEventListener("click", requestInterviewQuestions);
+
+elements.interviewQuestionList.addEventListener("click", async (event) => {
+	const target = event.target.closest(".follow-up-button");
+	if (!target) {
+		return;
+	}
+
+	const question = decodeURIComponent(target.dataset.question || "");
+	if (!question) {
+		showInterviewError("当前题目内容为空，暂时无法继续深挖。");
+		return;
+	}
+
+	await requestInterviewFollowUps(question);
+});
 
 elements.copyButton.addEventListener("click", async () => {
 	const text = Array.from(elements.bulletList.querySelectorAll("li"))
@@ -157,23 +342,23 @@ elements.copyButton.addEventListener("click", async () => {
 		.join("\n");
 
 	if (!text) {
-		showError("\u5f53\u524d\u8fd8\u6ca1\u6709\u53ef\u590d\u5236\u7684\u5185\u5bb9\u3002");
+		showError("当前还没有可复制的内容。");
 		return;
 	}
 
 	try {
 		await navigator.clipboard.writeText(text);
-		elements.statusText.textContent = "\u7ed3\u679c\u5df2\u590d\u5236\u5230\u526a\u8d34\u677f\u3002";
+		elements.statusText.textContent = "结果已复制到剪贴板。";
 	}
 	catch (_error) {
-		showError("\u590d\u5236\u5931\u8d25\uff0c\u8bf7\u624b\u52a8\u9009\u62e9\u6587\u672c\u590d\u5236\u3002");
+		showError("复制失败，请手动选择文本复制。");
 	}
 });
 
 elements.conciseButton.addEventListener("click", async () => {
 	elements.extras.value = [
 		elements.extras.value.trim(),
-		"\u8bf7\u628a\u8f93\u51fa\u5199\u5f97\u66f4\u7b80\u6d01\u4e00\u4e9b\u3002"
+		"请把输出写得更简洁一些。"
 	].filter(Boolean).join("\n");
 	await requestBullets();
 });
@@ -181,9 +366,10 @@ elements.conciseButton.addEventListener("click", async () => {
 elements.technicalButton.addEventListener("click", async () => {
 	elements.extras.value = [
 		elements.extras.value.trim(),
-		"\u8bf7\u66f4\u5f3a\u8c03\u6280\u672f\u4eae\u70b9\u548c\u5de5\u7a0b\u51b3\u7b56\u3002"
+		"请更强调技术亮点和工程决策。"
 	].filter(Boolean).join("\n");
 	await requestBullets();
 });
 
-setLoading(false);
+setGenerateLoading(false);
+setInterviewLoading(false);

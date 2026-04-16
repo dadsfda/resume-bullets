@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>项目简历优化台</title>
-	<link rel="stylesheet" href="/resume-bullets.css?v=20260411-2215">
+	<link rel="stylesheet" href="/resume-bullets.css?v=20260416-1705">
 </head>
 <body>
 	<div class="page-shell">
@@ -13,7 +13,7 @@
 				<div class="brand-icon">简</div>
 				<div>
 					<div class="brand-title">项目简历优化台</div>
-					<div class="brand-subtitle">让你的项目经历更像真实工程成果</div>
+					<div class="brand-subtitle">把 README 变成更适合投递和面试的项目经历</div>
 				</div>
 			</div>
 			<nav class="nav-pills" aria-label="页面导航">
@@ -26,11 +26,12 @@
 
 		<main>
 			<section class="hero" id="hero">
-				<div class="hero-badge">面向学生开发者的 AI 项目经历优化工具</div>
-				<h1>把 README 变成更适合投递的项目简历描述</h1>
+				<div class="hero-badge">面向学生开发者的 AI 项目包装工具</div>
+				<h1>把 README 变成更适合求职投递的项目简历描述</h1>
 				<p class="hero-copy">
-					上传 README 或直接粘贴项目文档，选择目标岗位并补充关键上下文，
-					系统会生成更贴近前端、后端、全栈或 AI 应用岗位的简历项目 bullet points。
+					上传 README 或直接粘贴项目文档，选择目标岗位并补充少量上下文，
+					系统会生成更适合前端、后端、全栈或 AI 应用岗位的项目 bullet points，
+					并继续扩展成技术面试题与单题深挖追问。
 				</p>
 			</section>
 
@@ -38,7 +39,7 @@
 				<div class="workspace-heading">
 					<div>
 						<p class="eyebrow">输入项目信息</p>
-						<h2>上传材料并补全项目上下文</h2>
+						<h2>上传材料并补充项目上下文</h2>
 					</div>
 					<div class="step-chip">Step 1 / 2</div>
 				</div>
@@ -50,7 +51,7 @@
 							<label class="upload-dropzone" for="readmeFile">
 								<input id="readmeFile" type="file" accept=".md,.txt,text/markdown,text/plain">
 								<div class="upload-circle">上</div>
-								<div class="upload-strong">点击上传 README 或将文件拖拽到这里</div>
+								<div class="upload-strong">点击上传 README 或把文档拖到这里</div>
 								<div class="upload-note">支持 Markdown / TXT，上传后会自动填入下方文本框</div>
 								<span class="upload-button">本地上传</span>
 							</label>
@@ -59,7 +60,7 @@
 
 						<label class="field-block" for="readmeText">
 							<span class="field-label">项目文档内容</span>
-							<textarea id="readmeText" rows="12" placeholder="你也可以直接粘贴 README、项目文档或作品描述内容。"></textarea>
+							<textarea id="readmeText" rows="12" placeholder="也可以直接粘贴 README、项目文档或作品描述内容"></textarea>
 						</label>
 
 						<div class="role-panel">
@@ -88,31 +89,31 @@
 					<div class="question-zone">
 						<div class="question-card">
 							<p class="panel-title">补充 4 个关键问题</p>
-							<p class="panel-helper">这些补充信息会帮助系统区分“你做了什么”与“这个项目真正体现了哪些工程价值”。</p>
+							<p class="panel-helper">这些补充信息会帮助系统区分“你负责了什么”和“这个项目体现了哪些工程价值”。</p>
 
 							<label class="field-block" for="ownership">
 								<span class="field-label">你在这个项目中具体负责了哪些部分？</span>
-								<textarea id="ownership" rows="3" placeholder="例如：负责登录鉴权、首页看板、任务列表以及图表组件。"></textarea>
+								<textarea id="ownership" rows="3" placeholder="例如：负责登录鉴权、首页看板、任务列表以及图表组件"></textarea>
 							</label>
 
 							<label class="field-block" for="problem">
 								<span class="field-label">这个项目主要解决什么问题，给谁使用？</span>
-								<textarea id="problem" rows="3" placeholder="例如：帮助学生统一管理作业、截止日期和课程提醒。"></textarea>
+								<textarea id="problem" rows="3" placeholder="例如：帮助学生统一管理作业、截止日期和课程提醒"></textarea>
 							</label>
 
 							<label class="field-block" for="decisions">
 								<span class="field-label">你做过哪些关键技术决策，或解决过哪些技术难点？</span>
-								<textarea id="decisions" rows="3" placeholder="例如：做了状态拆分、缓存优化、接口聚合、提示词编排或部署方案设计。"></textarea>
+								<textarea id="decisions" rows="3" placeholder="例如：做了状态拆分、缓存优化、接口聚合、提示词编排或部署方案设计"></textarea>
 							</label>
 
 							<label class="field-block" for="outcomes">
 								<span class="field-label">这个项目最终有什么结果或效果？</span>
-								<textarea id="outcomes" rows="3" placeholder="例如：完成 MVP、支持多人试用、页面性能提升、具备上线能力。"></textarea>
+								<textarea id="outcomes" rows="3" placeholder="例如：完成 MVP、支持多人试用、页面性能提升、具备上线能力"></textarea>
 							</label>
 
 							<label class="field-block" for="extras">
 								<span class="field-label">补充信息（可选）</span>
-								<textarea id="extras" rows="2" placeholder="例如：请更强调工程深度、请写得更简洁、请突出 AI 工作流。"></textarea>
+								<textarea id="extras" rows="2" placeholder="例如：请更强调工程深度、写得更简洁，或突出 AI 工作流"></textarea>
 							</label>
 						</div>
 					</div>
@@ -135,7 +136,7 @@
 				</div>
 
 				<div class="result-empty" id="resultEmpty">
-					<div class="empty-icon">录</div>
+					<div class="empty-icon">简</div>
 					<p>生成后，这里会展示 3 到 5 条可直接用于简历投递的项目 bullet points。</p>
 				</div>
 
@@ -147,10 +148,40 @@
 						<button class="secondary-button" id="technicalButton" type="button">更强调技术亮点</button>
 					</div>
 				</div>
+
+				<section class="interview-panel" id="interview-panel">
+					<div class="panel-headline">
+						<div>
+							<p class="eyebrow">技术面试模拟</p>
+							<h3>围绕当前项目生成技术面试题</h3>
+						</div>
+						<button class="primary-button interview-button" id="generateInterviewButton" type="button">生成技术面试题</button>
+					</div>
+					<p class="panel-helper">系统会基于当前 README、目标岗位和补充信息，先生成 8 道项目技术题，再支持你点开某一道题继续深挖。</p>
+					<div class="status-text" id="interviewStatusText">先生成项目描述后，再继续生成技术面试题会更顺手。</div>
+					<div class="error-banner" id="interviewErrorBanner" hidden></div>
+
+					<div class="result-empty interview-empty" id="interviewQuestionEmpty">
+						<div class="empty-icon">问</div>
+						<p>点击“生成技术面试题”后，这里会展示与你项目强相关的 8 道技术题。</p>
+					</div>
+
+					<div class="interview-question-list" id="interviewQuestionList" hidden></div>
+
+					<div class="interview-follow-up-panel" id="interviewFollowUpPanel" hidden>
+						<div class="panel-headline compact">
+							<div>
+								<p class="eyebrow">单题深挖</p>
+								<h3 id="interviewFollowUpTitle">继续深挖当前题目</h3>
+							</div>
+						</div>
+						<ul class="follow-up-list" id="interviewFollowUpList"></ul>
+					</div>
+				</section>
 			</section>
 		</main>
 	</div>
 
-	<script src="/resume-bullets.js?v=20260411-2215"></script>
+	<script src="/resume-bullets.js?v=20260416-1705"></script>
 </body>
 </html>

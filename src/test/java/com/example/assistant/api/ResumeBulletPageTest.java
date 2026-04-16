@@ -32,4 +32,20 @@ class ResumeBulletPageTest {
 			.andExpect(content().string(org.hamcrest.Matchers.containsString("requestBullets")))
 			.andExpect(content().string(org.hamcrest.Matchers.containsString("generateButton")));
 	}
+
+	@Test
+	void shouldServeInterviewSimulatorEntry() throws Exception {
+		mockMvc.perform(get("/resume-bullets.html"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"generateInterviewButton\"")))
+			.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"interview-panel\"")));
+	}
+
+	@Test
+	void shouldServeInterviewFollowUpContainer() throws Exception {
+		mockMvc.perform(get("/resume-bullets.html"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"interviewFollowUpPanel\"")))
+			.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"interviewFollowUpList\"")));
+	}
 }
