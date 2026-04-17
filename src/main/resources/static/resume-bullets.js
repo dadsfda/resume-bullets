@@ -1,6 +1,18 @@
 const elements = {
+	readmeModeTab: document.getElementById("readmeModeTab"),
+	resumeModeTab: document.getElementById("resumeModeTab"),
+	readmeModePanel: document.getElementById("readmeModePanel"),
+	resumeModePanel: document.getElementById("resumeModePanel"),
 	fileInput: document.getElementById("readmeFile"),
 	fileMeta: document.getElementById("fileMeta"),
+	resumeFileInput: document.getElementById("resumeFile"),
+	resumeFileMeta: document.getElementById("resumeFileMeta"),
+	resumeText: document.getElementById("resumeText"),
+	extractProjectsButton: document.getElementById("extractProjectsButton"),
+	extractStatusText: document.getElementById("extractStatusText"),
+	extractErrorBanner: document.getElementById("extractErrorBanner"),
+	extractedProjectText: document.getElementById("extractedProjectText"),
+	applyExtractedProjectsButton: document.getElementById("applyExtractedProjectsButton"),
 	readmeText: document.getElementById("readmeText"),
 	ownership: document.getElementById("ownership"),
 	problem: document.getElementById("problem"),
@@ -27,45 +39,52 @@ const elements = {
 	interviewFollowUpList: document.getElementById("interviewFollowUpList")
 };
 
-let interviewQuestionState = [];
-let activeFollowUpQuestion = "";
+let currentMode = "readme";
 
 function selectedRole() {
 	return document.querySelector('input[name="targetRole"]:checked')?.value ?? "FRONTEND";
+}
+
+function buildAnswers() {
+	return {
+		ownership: elements.ownership.value.trim(),
+		problem: elements.problem.value.trim(),
+		decisions: elements.decisions.value.trim(),
+		outcomes: elements.outcomes.value.trim(),
+		extras: elements.extras.value.trim()
+	};
 }
 
 function buildPayload() {
 	return {
 		targetRole: selectedRole(),
 		readmeText: elements.readmeText.value.trim(),
-		answers: {
-			ownership: elements.ownership.value.trim(),
-			problem: elements.problem.value.trim(),
-			decisions: elements.decisions.value.trim(),
-			outcomes: elements.outcomes.value.trim(),
-			extras: elements.extras.value.trim()
-		}
+		answers: buildAnswers()
 	};
 }
 
 function validatePayload(payload) {
 	if (payload.readmeText.length < 30) {
-		return "请先上传 README，或粘贴不少于 30 个字符的项目文档。";
+		return "请先上传 README，或粘贴不少于 30 个字符的项目文档内容。";
 	}
 
-	const optionalFields = [
-		payload.answers.ownership,
-		payload.answers.problem,
-		payload.answers.decisions,
-		payload.answers.outcomes,
-		payload.answers.extras
-	];
-
+	const optionalFields = Object.values(payload.answers);
 	if (optionalFields.some((value) => value.length > 1000)) {
-		return "补充信息单项最多不能超过 1000 个字符。";
+		return "补充信息单项最长不能超过 1000 个字符。";
 	}
 
 	return "";
+}
+
+function setMode(mode) {
+	currentMode = mode;
+	const isReadmeMode = mode === "readme";
+	elements.readmeModePanel.hidden = !isReadmeMode;
+	elements.resumeModePanel.hidden = isReadmeMode;
+	elements.readmeModeTab.classList.toggle("is-active", isReadmeMode);
+	elements.resumeModeTab.classList.toggle("is-active", !isReadmeMode);
+	elements.readmeModeTab.setAttribute("aria-selected", String(isReadmeMode));
+	elements.resumeModeTab.setAttribute("aria-selected", String(!isReadmeMode));
 }
 
 function setGenerateLoading(loading, message = "准备就绪，填写完成后即可开始生成。") {
@@ -77,7 +96,14 @@ function setGenerateLoading(loading, message = "准备就绪，填写完成后�
 	elements.statusText.textContent = message;
 }
 
-function setInterviewLoading(loading, message = "先生成项目描述后，再继续生成技术面试题会更顺手。") {
+function setExtractLoading(loading, message = "上传简历后，系统会先识别并提取其中的项目经历。") {
+	elements.extractProjectsButton.disabled = loading;
+	elements.applyExtractedProjectsButton.disabled = loading;
+	elements.extractProjectsButton.textContent = loading ? "提取中..." : "提取项目经历";
+	elements.extractStatusText.textContent = message;
+}
+
+function setInterviewLoading(loading, message = "先准备好项目内容，再继续生成技术面试题会更顺手。") {
 	elements.generateInterviewButton.disabled = loading;
 	elements.generateInterviewButton.textContent = loading ? "生成中..." : "生成技术面试题";
 	elements.interviewStatusText.textContent = message;
@@ -91,6 +117,16 @@ function showError(message) {
 function clearError() {
 	elements.errorBanner.hidden = true;
 	elements.errorBanner.textContent = "";
+}
+
+function showExtractError(message) {
+	elements.extractErrorBanner.hidden = false;
+	elements.extractErrorBanner.textContent = message;
+}
+
+function clearExtractError() {
+	elements.extractErrorBanner.hidden = true;
+	elements.extractErrorBanner.textContent = "";
 }
 
 function showInterviewError(message) {
@@ -115,8 +151,6 @@ function renderBullets(bullets) {
 }
 
 function resetInterviewState() {
-	interviewQuestionState = [];
-	activeFollowUpQuestion = "";
 	clearInterviewError();
 	elements.interviewQuestionList.hidden = true;
 	elements.interviewQuestionList.innerHTML = "";
@@ -134,11 +168,11 @@ function renderInterviewQuestions(questions) {
 		card.className = "interview-question-card";
 		card.innerHTML = `
 			<div class="question-card-head">
-				<span class="question-tag">${item.id || "题"}</span>
+				<span class="question-tag">${item.id || "题目"}</span>
 				<h4>${item.question || ""}</h4>
 			</div>
-			<p class="question-meta"><strong>考察点：</strong>${item.intent || "围绕项目实现展开"}</p>
-			<p class="question-meta"><strong>回答思路：</strong>${item.answerGuide || "结合项目实际方案、权衡和结果展开说明。"}</p>
+			<p class="question-meta"><strong>考察点：</strong>${item.intent || "围绕项目实现继续展开"}</p>
+			<p class="question-meta"><strong>回答思路：</strong>${item.answerGuide || "结合项目方案、取舍和结果展开说明"}</p>
 			<button class="secondary-button follow-up-button" type="button" data-question="${encodeURIComponent(item.question || "")}">继续深挖</button>
 		`;
 		elements.interviewQuestionList.appendChild(card);
@@ -149,7 +183,6 @@ function renderInterviewQuestions(questions) {
 }
 
 function renderInterviewFollowUps(question, followUps) {
-	activeFollowUpQuestion = question;
 	elements.interviewFollowUpTitle.textContent = `围绕“${question}”继续深挖`;
 	elements.interviewFollowUpList.innerHTML = "";
 
@@ -158,8 +191,8 @@ function renderInterviewFollowUps(question, followUps) {
 		listItem.className = "follow-up-item";
 		listItem.innerHTML = `
 			<h4>${item.question || ""}</h4>
-			<p><strong>考察点：</strong>${item.intent || "继续追问你的技术判断与权衡。"}</p>
-			<p><strong>回答思路：</strong>${item.answerGuide || "结合你的项目方案、问题边界和取舍来回答。"}</p>
+			<p><strong>考察点：</strong>${item.intent || "继续追问你的技术判断与权衡"}</p>
+			<p><strong>回答思路：</strong>${item.answerGuide || "结合你的项目方案、问题边界和取舍来回答"}</p>
 		`;
 		elements.interviewFollowUpList.appendChild(listItem);
 	});
@@ -240,7 +273,6 @@ async function requestInterviewQuestions() {
 			throw new Error("接口已返回结果，但没有解析出有效的面试题。");
 		}
 
-		interviewQuestionState = questions;
 		renderInterviewQuestions(questions);
 		setInterviewLoading(false, `已生成 ${questions.length} 道技术面试题，点击任意题目可继续深挖。`);
 		elements.interviewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -286,7 +318,7 @@ async function requestInterviewFollowUps(question) {
 		}
 
 		renderInterviewFollowUps(data.question || question, followUps);
-		setInterviewLoading(false, "已生成当前题目的深挖追问，可继续按回答思路练习。");
+		setInterviewLoading(false, "已生成当前题目的深挖追问，可按回答思路继续练习。");
 		elements.interviewFollowUpPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 	}
 	catch (error) {
@@ -296,11 +328,73 @@ async function requestInterviewFollowUps(question) {
 	}
 }
 
-async function readUploadedFile(file) {
-	const text = await file.text();
-	elements.readmeText.value = text;
-	elements.fileMeta.textContent = `已加载文件：${file.name}`;
+async function requestExtractProjects() {
+	clearExtractError();
+	const formData = new FormData();
+	const resumeText = elements.resumeText.value.trim();
+	const resumeFile = elements.resumeFileInput.files?.[0];
+
+	if (!resumeFile && !resumeText) {
+		showExtractError("请上传简历文件或粘贴简历文本。");
+		return;
+	}
+
+	if (resumeFile) {
+		formData.append("resumeFile", resumeFile);
+	}
+
+	if (resumeText) {
+		formData.append("resumeText", resumeText);
+	}
+
+	setExtractLoading(true, "正在识别简历中的项目经历...");
+
+	try {
+		const response = await fetch("/api/resume/extract-projects", {
+			method: "POST",
+			body: formData
+		});
+
+		const data = await response.json().catch(() => ({}));
+		if (!response.ok) {
+			throw new Error(data.error || "项目经历提取失败，请稍后重试。");
+		}
+
+		elements.extractedProjectText.value = data.projectText || "";
+		setExtractLoading(false, data.message || "已完成项目经历提取，请确认内容后再用于优化。");
+		if (!data.hasProjects) {
+			showExtractError(data.message || "未识别到明显的项目经历，请手动补充后再继续。");
+		}
+	}
+	catch (error) {
+		console.error("resume project extraction failed", error);
+		setExtractLoading(false, "项目经历提取失败，请稍后再试。");
+		showExtractError(error.message || "项目经历提取失败，请稍后再试。");
+	}
 }
+
+async function readUploadedFile(file, targetTextarea, metaElement, successPrefix) {
+	const text = await file.text();
+	targetTextarea.value = text;
+	metaElement.textContent = `${successPrefix}${file.name}`;
+}
+
+function applyExtractedProjects() {
+	const extractedText = elements.extractedProjectText.value.trim();
+	if (extractedText.length < 30) {
+		showExtractError("请先提取或补充足够的项目经历内容，再用于优化。");
+		return;
+	}
+
+	elements.readmeText.value = extractedText;
+	setMode("readme");
+	clearExtractError();
+	elements.statusText.textContent = "已将提取结果回填到项目文档区域，可以直接生成项目描述。";
+	document.getElementById("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+elements.readmeModeTab.addEventListener("click", () => setMode("readme"));
+elements.resumeModeTab.addEventListener("click", () => setMode("resume"));
 
 elements.fileInput.addEventListener("change", async (event) => {
 	const file = event.target.files?.[0];
@@ -309,15 +403,27 @@ elements.fileInput.addEventListener("change", async (event) => {
 	}
 
 	clearError();
-	clearInterviewError();
 	try {
-		await readUploadedFile(file);
+		await readUploadedFile(file, elements.readmeText, elements.fileMeta, "已加载文件：");
 	}
 	catch (_error) {
 		showError("文件读取失败，请改为粘贴项目文档内容。");
 	}
 });
 
+elements.resumeFileInput.addEventListener("change", async (event) => {
+	const file = event.target.files?.[0];
+	if (!file) {
+		return;
+	}
+
+	clearExtractError();
+	elements.resumeFileMeta.textContent = `已选择简历：${file.name}`;
+	elements.extractStatusText.textContent = "已选择简历文件，可以直接点击“提取项目经历”。";
+});
+
+elements.extractProjectsButton.addEventListener("click", requestExtractProjects);
+elements.applyExtractedProjectsButton.addEventListener("click", applyExtractedProjects);
 elements.generateButton.addEventListener("click", requestBullets);
 elements.generateInterviewButton.addEventListener("click", requestInterviewQuestions);
 
@@ -371,5 +477,7 @@ elements.technicalButton.addEventListener("click", async () => {
 	await requestBullets();
 });
 
+setMode("readme");
 setGenerateLoading(false);
+setExtractLoading(false);
 setInterviewLoading(false);
