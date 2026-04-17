@@ -1,0 +1,7 @@
+.claude/
+.idea/
+.vscode/
+.git-migration-backups/
+.monorepo-bootstrap/
+docs/
+generated/
