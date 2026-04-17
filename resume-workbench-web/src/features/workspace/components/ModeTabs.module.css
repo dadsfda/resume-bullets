@@ -1,0 +1,28 @@
+.tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(24, 33, 50, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tab,
+.activeTab {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font: inherit;
+  cursor: pointer;
+  transition: all 180ms ease;
+  background: transparent;
+  color: #53607a;
+}
+
+.activeTab {
+  background: linear-gradient(135deg, #163566, #1f8b88);
+  color: #f6f8fb;
+  box-shadow: 0 14px 24px rgba(17, 42, 85, 0.16);
+}

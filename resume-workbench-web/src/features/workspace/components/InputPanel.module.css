@@ -1,0 +1,91 @@
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 32px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 244, 239, 0.96)),
+    #ffffff;
+  border: 1px solid rgba(24, 33, 50, 0.08);
+  box-shadow: 0 24px 60px rgba(40, 48, 76, 0.08);
+}
+
+.panelHeader {
+  display: grid;
+  gap: 14px;
+}
+
+.panelLabel {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #768097;
+}
+
+.card {
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(24, 33, 50, 0.08);
+}
+
+.cardTitle,
+.cardSubtitle {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.cardHint {
+  margin: 0;
+  color: #5d6880;
+  line-height: 1.7;
+}
+
+.editorBlock {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  color: #2c364a;
+}
+
+.textarea {
+  min-height: 180px;
+  resize: vertical;
+  border: 1px solid rgba(24, 33, 50, 0.12);
+  border-radius: 20px;
+  padding: 16px 18px;
+  background: #fcfbf8;
+  color: #182132;
+  font: inherit;
+  line-height: 1.7;
+}
+
+.textarea:focus {
+  outline: 2px solid rgba(31, 139, 136, 0.22);
+  border-color: rgba(31, 139, 136, 0.44);
+}
+
+.actionButton,
+.secondaryButton {
+  width: fit-content;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 20px;
+  color: #f7f9fb;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 14px 24px rgba(17, 42, 85, 0.16);
+}
+
+.actionButton {
+  background: linear-gradient(135deg, #163566, #1f8b88);
+}
+
+.secondaryButton {
+  background: linear-gradient(135deg, #35588c, #4d6f9a);
+}
