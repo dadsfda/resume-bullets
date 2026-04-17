@@ -24,6 +24,8 @@ vi.mock("../../api/interview", async () => {
 
 describe("App", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+
     vi.mocked(resumeApi.generateProjectBullets).mockResolvedValue({
       bullets: ["负责前端页面开发", "优化首屏加载性能"]
     });
@@ -72,14 +74,16 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "简历提取项目经历" }));
 
     expect(screen.getByText("简历提取入口")).toBeInTheDocument();
-    expect(screen.getByText("上传简历或粘贴简历文本，先提取项目经历，再进入优化流程。")).toBeInTheDocument();
+    expect(
+      screen.getByText("上传简历或粘贴简历文本，先提取项目经历，再进入优化流程。")
+    ).toBeInTheDocument();
   });
 
   it("generates bullets and shows them in preview panel", async () => {
     render(<App />);
 
     fireEvent.change(screen.getByLabelText("项目文档文本"), {
-      target: { value: "这是一个用于校招投递的项目文档内容，包含功能、职责和结果。" }
+      target: { value: "这是一个用于校招投递的项目文档内容，包含功能、职责和结果，并且长度足够通过校验。" }
     });
 
     fireEvent.click(screen.getByRole("button", { name: "生成项目描述" }));
@@ -109,7 +113,7 @@ describe("App", () => {
     render(<App />);
 
     fireEvent.change(screen.getByLabelText("项目文档文本"), {
-      target: { value: "这是一个用于校招投递的项目文档内容，包含功能、职责和结果。" }
+      target: { value: "这是一个用于校招投递的项目文档内容，包含功能、职责和结果，并且长度足够通过校验。" }
     });
     fireEvent.click(screen.getByRole("button", { name: "生成项目描述" }));
 
@@ -122,6 +126,87 @@ describe("App", () => {
     await waitFor(() => {
       expect(screen.getByText("你是如何设计前端状态管理的？")).toBeInTheDocument();
       expect(screen.getByText("考察工程拆分能力")).toBeInTheDocument();
+    });
+  });
+
+  it("uses selected role and follow-up answers when generating bullets", async () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText("目标岗位"), {
+      target: { value: "BACKEND" }
+    });
+    fireEvent.change(screen.getByLabelText("你在项目中具体负责了什么？"), {
+      target: { value: "负责登录鉴权、订单接口和部署发布" }
+    });
+    fireEvent.change(screen.getByLabelText("这个项目主要解决什么问题？"), {
+      target: { value: "解决校园二手交易信息分散、成交效率低的问题" }
+    });
+    fireEvent.change(screen.getByLabelText("你做过哪些关键技术决策或难点攻克？"), {
+      target: { value: "拆分鉴权中间件并补齐缓存策略" }
+    });
+    fireEvent.change(screen.getByLabelText("这个项目最终有什么结果或效果？"), {
+      target: { value: "支撑 300+ 用户发布商品，检索响应稳定在 200ms 内" }
+    });
+    fireEvent.change(screen.getByLabelText("补充信息（可选）"), {
+      target: { value: "Spring Boot + MySQL + Redis" }
+    });
+    fireEvent.change(screen.getByLabelText("项目文档文本"), {
+      target: { value: "这是一个用于校招投递的项目文档内容，包含功能、职责和结果，并且长度足够通过校验。" }
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "生成项目描述" }));
+
+    await waitFor(() => {
+      expect(resumeApi.generateProjectBullets).toHaveBeenCalledWith(
+        expect.objectContaining({
+          targetRole: "BACKEND",
+          answers: {
+            ownership: "负责登录鉴权、订单接口和部署发布",
+            problem: "解决校园二手交易信息分散、成交效率低的问题",
+            decisions: "拆分鉴权中间件并补齐缓存策略",
+            outcomes: "支撑 300+ 用户发布商品，检索响应稳定在 200ms 内",
+            extras: "Spring Boot + MySQL + Redis"
+          }
+        })
+      );
+    });
+  });
+
+  it("loads uploaded readme file content into editor", async () => {
+    render(<App />);
+
+    const file = new File(["# Demo\n这是一个真实的 README 文件内容。"], "README.md", {
+      type: "text/markdown"
+    });
+
+    fireEvent.change(screen.getByLabelText("上传 README / 项目文档"), {
+      target: { files: [file] }
+    });
+
+    await waitFor(() => {
+      expect((screen.getByLabelText("项目文档文本") as HTMLTextAreaElement).value).toContain("真实的 README");
+    });
+  });
+
+  it("sends uploaded resume file to extraction api", async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "简历提取项目经历" }));
+
+    const resumeFile = new File(["docx-binary"], "resume.docx", {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    });
+
+    fireEvent.change(screen.getByLabelText("上传 Word 简历"), {
+      target: { files: [resumeFile] }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "提取项目经历" }));
+
+    await waitFor(() => {
+      expect(resumeApi.extractProjectsFromResume).toHaveBeenCalledWith({
+        resumeFile,
+        resumeText: ""
+      });
     });
   });
 });

@@ -1,12 +1,12 @@
 .page {
   display: grid;
-  gap: 24px;
+  gap: 28px;
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(340px, 460px) minmax(420px, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(360px, 470px) minmax(520px, 1fr);
+  gap: 22px;
   align-items: start;
 }
 

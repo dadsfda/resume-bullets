@@ -3,18 +3,20 @@
   align-content: center;
   gap: 18px;
   min-height: 100%;
-  padding: 32px;
+  padding: 34px;
   border-radius: 28px;
   border: 1px dashed rgba(24, 33, 50, 0.14);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(246, 243, 237, 0.82));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(245, 241, 234, 0.86)),
+    #ffffff;
 }
 
 .marker {
   width: fit-content;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(23, 54, 104, 0.08);
-  color: #21447c;
+  background: rgba(18, 51, 93, 0.08);
+  color: #20426f;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -22,15 +24,52 @@
 
 .title {
   margin: 0;
-  max-width: 600px;
-  font-size: clamp(1.9rem, 3vw, 3rem);
-  line-height: 1.05;
+  max-width: 620px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 3.2rem);
+  line-height: 1.02;
   letter-spacing: -0.04em;
 }
 
 .description {
-  max-width: 520px;
+  max-width: 540px;
   margin: 0;
-  color: #5a6478;
-  line-height: 1.8;
+  color: #55627a;
+  line-height: 1.85;
+}
+
+.hintGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.hintCard {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(24, 33, 50, 0.08);
+}
+
+.hintLabel {
+  margin: 0;
+  color: #20304a;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hintText {
+  margin: 0;
+  color: #5a667e;
+  line-height: 1.7;
+}
+
+@media (max-width: 960px) {
+  .hintGrid {
+    grid-template-columns: 1fr;
+  }
 }

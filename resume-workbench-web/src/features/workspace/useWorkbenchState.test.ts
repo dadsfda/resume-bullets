@@ -15,25 +15,28 @@ describe("useWorkbenchState", () => {
       result.current.setMode("resume");
       result.current.setReadmeText("项目经历文本");
       result.current.setResumeText("完整简历文本");
+      result.current.setTargetRole("BACKEND");
     });
 
     expect(result.current.mode).toBe("resume");
     expect(result.current.readmeText).toBe("项目经历文本");
     expect(result.current.resumeText).toBe("完整简历文本");
+    expect(result.current.targetRole).toBe("BACKEND");
   });
 
-  it("stores generated bullets after submit succeeds", async () => {
+  it("stores generated bullets and resets interview area", () => {
     const { result } = renderHook(() => useWorkbenchState());
 
-    await act(async () => {
-      await result.current.applyBullets(["负责前端页面开发", "优化首屏加载性能"]);
+    act(() => {
+      result.current.applyBullets(["负责前端页面开发", "优化首屏加载性能"]);
     });
 
     expect(result.current.bullets).toEqual(["负责前端页面开发", "优化首屏加载性能"]);
     expect(result.current.previewStatus).toBe("ready");
+    expect(result.current.generateStatus).toContain("已生成");
   });
 
-  it("stores extracted project text and interview questions", async () => {
+  it("stores extracted project text and interview questions", () => {
     const { result } = renderHook(() => useWorkbenchState());
     const questions: InterviewQuestionItem[] = [
       {
@@ -44,12 +47,17 @@ describe("useWorkbenchState", () => {
       }
     ];
 
-    await act(async () => {
-      await result.current.applyExtractedProjectText("项目经历\n校园二手交易平台：负责前端页面和搜索流程");
-      await result.current.applyInterviewQuestions(questions);
+    act(() => {
+      result.current.applyExtractedProjectText(
+        "项目经历\n校园二手交易平台：负责前端页面和搜索流程",
+        "已提取项目经历",
+        true
+      );
+      result.current.applyInterviewQuestions(questions);
     });
 
     expect(result.current.readmeText).toContain("校园二手交易平台");
+    expect(result.current.extractStatus).toBe("已提取项目经历");
     expect(result.current.interviewQuestions).toEqual(questions);
   });
 });
