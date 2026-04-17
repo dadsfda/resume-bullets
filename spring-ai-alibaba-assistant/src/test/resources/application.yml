@@ -1,0 +1,31 @@
+spring:
+  ai:
+    model:
+      chat: none
+    dashscope:
+      api-key: ${AI_DASHSCOPE_API_KEY:}
+      chat:
+        options:
+          model: qwen3.5-plus
+          temperature: 0.7
+    vectorstore:
+        pinecone:
+          # Pinecone API Key
+          api-key: pcsk_3dSb3t_BR6B26QJzoiMuEAuqQE5kE9jHEmUzv6kApgkeX2GDL2HwKKqozbbz1bkQCP3EKh
+          # 对应 Pinecone 中已创建好的索引名称。
+          # 文档里推荐使用 index-name 这个属性名。
+          index-name: asstset
+          # 命名空间可选，用于隔离不同业务或不同环境的数据。
+          namespace: ${PINECONE_NAMESPACE:test-rag}
+          # 这个字段名用于保存原始文本内容。
+          # 如果你不配置，Spring AI 会使用默认值。
+          content-field-name: content
+          # 检索结果中的相似度距离字段名，可按需自定义。
+          distance-metadata-field-name: distance
+          # 服务端超时时间，适合网络较慢或批量写入时调整。
+          server-side-timeout: 15s
+          # 兼容部分 Pinecone 环境配置场景，可按实际账号情况启用。
+          environment: ${PINECONE_ENVIRONMENT:us-west1-gcp}
+searchapi:
+  api-key: ${SEARCHAPI_API_KEY:MvdXxyPLwiqudjToS3ZrP9eb}
+  base-url: https://www.searchapi.io
