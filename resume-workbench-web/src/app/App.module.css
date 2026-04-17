@@ -1,4 +1,12 @@
 .appShell {
   min-height: 100vh;
   padding: 32px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+@media (max-width: 960px) {
+  .appShell {
+    padding: 18px;
+  }
 }

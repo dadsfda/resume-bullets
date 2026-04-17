@@ -1,91 +1,211 @@
 .panel {
   display: grid;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 32px;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 34px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 244, 239, 0.96)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 242, 236, 0.92)),
     #ffffff;
-  border: 1px solid rgba(24, 33, 50, 0.08);
-  box-shadow: 0 24px 60px rgba(40, 48, 76, 0.08);
+  border: 1px solid rgba(25, 37, 58, 0.08);
+  box-shadow: 0 28px 64px rgba(27, 40, 74, 0.08);
 }
 
 .panelHeader {
-  display: grid;
-  gap: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
 }
 
 .panelLabel {
-  margin: 0;
+  margin: 0 0 8px;
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #768097;
+  color: #73809b;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.2;
 }
 
 .card {
-  padding: 20px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(24, 33, 50, 0.08);
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(25, 37, 58, 0.08);
+}
+
+.cardIntro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .cardTitle,
 .cardSubtitle {
   margin: 0 0 8px;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
 .cardHint {
   margin: 0;
-  color: #5d6880;
-  line-height: 1.7;
+  color: #5f6c85;
+  line-height: 1.75;
 }
 
-.editorBlock {
+.modeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(25, 93, 126, 0.08);
+  color: #245271;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.editorBlock,
+.followupGrid {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 14px;
 }
 
 .fieldLabel {
   font-size: 14px;
-  color: #2c364a;
+  color: #23304a;
 }
 
-.textarea {
-  min-height: 180px;
-  resize: vertical;
-  border: 1px solid rgba(24, 33, 50, 0.12);
-  border-radius: 20px;
-  padding: 16px 18px;
-  background: #fcfbf8;
-  color: #182132;
-  font: inherit;
-  line-height: 1.7;
+.uploadRow,
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.textarea:focus {
-  outline: 2px solid rgba(31, 139, 136, 0.22);
-  border-color: rgba(31, 139, 136, 0.44);
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
+.uploadButton,
 .actionButton,
 .secondaryButton {
   width: fit-content;
   border: none;
   border-radius: 999px;
-  padding: 12px 20px;
-  color: #f7f9fb;
+  padding: 12px 18px;
+  color: #f8fafc;
   font: inherit;
   cursor: pointer;
-  box-shadow: 0 14px 24px rgba(17, 42, 85, 0.16);
+  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.uploadButton {
+  background: linear-gradient(135deg, #0f335c, #1e7b73);
+  box-shadow: 0 14px 28px rgba(13, 41, 80, 0.16);
 }
 
 .actionButton {
-  background: linear-gradient(135deg, #163566, #1f8b88);
+  background: linear-gradient(135deg, #143864, #208b84);
+  box-shadow: 0 16px 28px rgba(13, 41, 80, 0.16);
 }
 
 .secondaryButton {
-  background: linear-gradient(135deg, #35588c, #4d6f9a);
+  background: linear-gradient(135deg, #375a87, #50759d);
+  box-shadow: 0 14px 24px rgba(41, 66, 103, 0.15);
+}
+
+.uploadButton:hover,
+.actionButton:hover,
+.secondaryButton:hover {
+  transform: translateY(-1px);
+}
+
+.uploadButton:disabled,
+.actionButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.uploadMeta,
+.statusText {
+  color: #5f6c85;
+  line-height: 1.6;
+}
+
+.textarea,
+.textareaSmall,
+.select {
+  width: 100%;
+  border: 1px solid rgba(25, 37, 58, 0.12);
+  border-radius: 20px;
+  padding: 15px 16px;
+  background: #fcfbf8;
+  color: #1b263b;
+  font: inherit;
+  line-height: 1.7;
+}
+
+.textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.textareaSmall {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.select {
+  appearance: none;
+}
+
+.textarea:focus,
+.textareaSmall:focus,
+.select:focus {
+  outline: 2px solid rgba(32, 139, 132, 0.18);
+  border-color: rgba(32, 139, 132, 0.44);
+}
+
+.roleField,
+.followupItem {
+  display: grid;
+  gap: 8px;
+}
+
+.followupGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.errorText {
+  margin: 0;
+  color: #b74747;
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+  .panelHeader,
+  .cardIntro {
+    flex-direction: column;
+  }
+
+  .followupGrid {
+    grid-template-columns: 1fr;
+  }
 }

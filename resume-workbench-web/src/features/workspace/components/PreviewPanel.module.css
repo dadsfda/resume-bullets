@@ -1,36 +1,42 @@
 .panel {
   display: grid;
-  gap: 16px;
-  min-height: 620px;
-  padding: 20px;
-  border-radius: 32px;
+  gap: 18px;
+  min-height: 720px;
+  padding: 24px;
+  border-radius: 34px;
   background:
-    radial-gradient(circle at top, rgba(23, 54, 104, 0.1), transparent 34%),
-    rgba(252, 251, 249, 0.94);
+    radial-gradient(circle at top, rgba(22, 53, 102, 0.11), transparent 34%),
+    rgba(251, 250, 247, 0.96);
   border: 1px solid rgba(24, 33, 50, 0.08);
-  box-shadow: 0 24px 60px rgba(40, 48, 76, 0.08);
+  box-shadow: 0 30px 68px rgba(27, 40, 74, 0.08);
 }
 
 .panelHeader {
   display: flex;
   justify-content: space-between;
-  align-items: start;
-  gap: 24px;
+  gap: 20px;
+  align-items: flex-start;
 }
 
 .panelLabel {
-  margin: 0;
+  margin: 0 0 8px;
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #768097;
+  color: #74819a;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.2;
 }
 
 .panelMeta {
-  max-width: 320px;
+  max-width: 340px;
   margin: 0;
-  color: #69748a;
-  line-height: 1.7;
+  color: #5f6c85;
+  line-height: 1.75;
   text-align: right;
 }
 
@@ -40,18 +46,66 @@
 }
 
 .previewCard {
+  display: grid;
+  gap: 18px;
   padding: 28px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.84);
   border: 1px solid rgba(24, 33, 50, 0.08);
 }
 
+.cardHeader,
+.interviewHeader,
+.questionTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
 .previewLabel {
-  margin: 0 0 18px;
-  color: #7a8499;
+  margin: 0 0 10px;
+  color: #7a8497;
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+.cardTitle,
+.questionTitle,
+.followUpTitle {
+  margin: 0;
+  color: #20304a;
+}
+
+.cardTitle {
+  font-size: 1.1rem;
+}
+
+.statusChip,
+.intentChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #245271;
+  background: rgba(31, 139, 136, 0.08);
+}
+
+.statusLine,
+.interviewHint,
+.questionMeta,
+.questionGuide {
+  margin: 0;
+  color: #5f6c85;
+  line-height: 1.75;
+}
+
+.errorText {
+  margin: 0;
+  color: #b64646;
+  line-height: 1.6;
 }
 
 .bulletList {
@@ -63,39 +117,39 @@
   line-height: 1.8;
 }
 
-.interviewHeader {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: start;
-}
-
-.interviewHint,
-.questionMeta,
-.questionGuide,
-.followUpCard p {
-  margin: 0;
-  color: #5f6b81;
-  line-height: 1.7;
-}
-
 .interviewButton,
 .followUpButton {
   width: fit-content;
   border: none;
   border-radius: 999px;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #163566, #1f8b88);
+  padding: 11px 16px;
+  background: linear-gradient(135deg, #143864, #208b84);
   color: #f7f9fb;
   font: inherit;
   cursor: pointer;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.followUpButton {
+  background: linear-gradient(135deg, #35588c, #4d759a);
+}
+
+.interviewButton:hover,
+.followUpButton:hover {
+  transform: translateY(-1px);
+}
+
+.interviewButton:disabled,
+.followUpButton:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .questionList,
 .followUpList {
   display: grid;
   gap: 14px;
-  margin-top: 20px;
 }
 
 .questionCard,
@@ -108,17 +162,11 @@
   border: 1px solid rgba(24, 33, 50, 0.08);
 }
 
-.questionTitle {
-  margin: 0;
-  font-size: 1.05rem;
-  color: #20304a;
-}
-
 .followUpPanel {
   display: grid;
   gap: 14px;
-  margin-top: 20px;
-  padding-top: 20px;
+  margin-top: 4px;
+  padding-top: 18px;
   border-top: 1px solid rgba(24, 33, 50, 0.08);
 }
 
@@ -128,7 +176,9 @@
   }
 
   .panelHeader,
-  .interviewHeader {
+  .cardHeader,
+  .interviewHeader,
+  .questionTop {
     flex-direction: column;
   }
 
