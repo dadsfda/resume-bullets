@@ -1,0 +1,36 @@
+.emptyState {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  min-height: 100%;
+  padding: 32px;
+  border-radius: 28px;
+  border: 1px dashed rgba(24, 33, 50, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(246, 243, 237, 0.82));
+}
+
+.marker {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(23, 54, 104, 0.08);
+  color: #21447c;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  max-width: 600px;
+  font-size: clamp(1.9rem, 3vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.description {
+  max-width: 520px;
+  margin: 0;
+  color: #5a6478;
+  line-height: 1.8;
+}

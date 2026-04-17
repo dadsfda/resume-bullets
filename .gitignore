@@ -1,0 +1,10 @@
+.claude/
+.idea/
+.vscode/
+.git-migration-backups/
+.monorepo-bootstrap/
+docs/
+generated/
+resume-workbench-web/node_modules/
+resume-workbench-web/dist/
+resume-workbench-web/tsconfig.tsbuildinfo

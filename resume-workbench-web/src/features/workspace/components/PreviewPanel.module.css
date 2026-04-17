@@ -1,0 +1,139 @@
+.panel {
+  display: grid;
+  gap: 16px;
+  min-height: 620px;
+  padding: 20px;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at top, rgba(23, 54, 104, 0.1), transparent 34%),
+    rgba(252, 251, 249, 0.94);
+  border: 1px solid rgba(24, 33, 50, 0.08);
+  box-shadow: 0 24px 60px rgba(40, 48, 76, 0.08);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 24px;
+}
+
+.panelLabel {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #768097;
+}
+
+.panelMeta {
+  max-width: 320px;
+  margin: 0;
+  color: #69748a;
+  line-height: 1.7;
+  text-align: right;
+}
+
+.previewStack {
+  display: grid;
+  gap: 18px;
+}
+
+.previewCard {
+  padding: 28px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(24, 33, 50, 0.08);
+}
+
+.previewLabel {
+  margin: 0 0 18px;
+  color: #7a8499;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.bulletList {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 14px;
+  color: #20304a;
+  line-height: 1.8;
+}
+
+.interviewHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: start;
+}
+
+.interviewHint,
+.questionMeta,
+.questionGuide,
+.followUpCard p {
+  margin: 0;
+  color: #5f6b81;
+  line-height: 1.7;
+}
+
+.interviewButton,
+.followUpButton {
+  width: fit-content;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #163566, #1f8b88);
+  color: #f7f9fb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.questionList,
+.followUpList {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.questionCard,
+.followUpCard {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #fcfbf8;
+  border: 1px solid rgba(24, 33, 50, 0.08);
+}
+
+.questionTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #20304a;
+}
+
+.followUpPanel {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(24, 33, 50, 0.08);
+}
+
+@media (max-width: 960px) {
+  .panel {
+    min-height: auto;
+  }
+
+  .panelHeader,
+  .interviewHeader {
+    flex-direction: column;
+  }
+
+  .panelMeta {
+    max-width: none;
+    text-align: left;
+  }
+}
